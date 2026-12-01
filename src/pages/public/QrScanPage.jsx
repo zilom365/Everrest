@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Camera, CameraOff, Flashlight, FlashlightOff, ImageUp, Link2, QrCode, ShieldCheck } from 'lucide-react'
+import { AlertCircle, Camera, CameraOff, ImageUp, Link2, QrCode, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
@@ -42,8 +42,6 @@ export default function QrScanPage() {
   const [error, setError] = useState('')
   const [manualValue, setManualValue] = useState('')
   const [starting, setStarting] = useState(false)
-  const [torchAvailable, setTorchAvailable] = useState(false)
-  const [torchOn, setTorchOn] = useState(false)
 
   function stopScanner() {
     cancelAnimationFrame(animationRef.current)
@@ -54,42 +52,6 @@ export default function QrScanPage() {
     streamRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
     setScanning(false)
-    setTorchAvailable(false)
-    setTorchOn(false)
-  }
-
-  function getActiveVideoTrack() {
-    return streamRef.current?.getVideoTracks?.()[0] ?? videoRef.current?.srcObject?.getVideoTracks?.()[0] ?? null
-  }
-
-  function syncTorchSupport(stream) {
-    try {
-      const track = stream?.getVideoTracks?.()[0] ?? getActiveVideoTrack()
-      const capabilities = track?.getCapabilities?.()
-      const supported = Boolean(capabilities?.torch)
-      setTorchAvailable(supported)
-      if (!supported) setTorchOn(false)
-    } catch {
-      setTorchAvailable(false)
-      setTorchOn(false)
-    }
-  }
-
-  async function toggleTorch() {
-    const track = getActiveVideoTrack()
-    if (!track?.getCapabilities?.().torch) {
-      setTorchAvailable(false)
-      setTorchOn(false)
-      return
-    }
-    const nextValue = !torchOn
-    try {
-      await track.applyConstraints({ advanced: [{ torch: nextValue }] })
-      setTorchOn(nextValue)
-      setError('')
-    } catch {
-      setError('The flashlight could not be changed on this device.')
-    }
   }
 
   function openQrText(value) {
@@ -113,7 +75,6 @@ export default function QrScanPage() {
     if (!videoRef.current) throw new Error('Camera preview is unavailable.')
     videoRef.current.srcObject = stream
     await videoRef.current.play()
-    syncTorchSupport(stream)
     setScanning(true)
     const scanFrame = async () => {
       if (!streamRef.current || processingRef.current) return
@@ -137,7 +98,6 @@ export default function QrScanPage() {
       if (result) openQrText(result.getText())
     })
     zxingControlsRef.current = controls
-    syncTorchSupport(videoRef.current?.srcObject)
     setScanning(true)
   }
 
@@ -218,7 +178,7 @@ export default function QrScanPage() {
         {scanning && <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.12)]"><span className="absolute -left-1 -top-1 size-5 border-l-4 border-t-4 border-sage-light"/><span className="absolute -right-1 -top-1 size-5 border-r-4 border-t-4 border-sage-light"/><span className="absolute -bottom-1 -left-1 size-5 border-b-4 border-l-4 border-sage-light"/><span className="absolute -bottom-1 -right-1 size-5 border-b-4 border-r-4 border-sage-light"/></div>}
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        {!scanning ? <button type="button" onClick={() => void startScanner()} disabled={starting} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-paper disabled:opacity-50"><Camera size={17} />{starting ? 'Starting camera…' : 'Start camera'}</button> : <><button type="button" onClick={stopScanner} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/20 px-5 text-sm font-semibold text-forest"><CameraOff size={17} />Stop camera</button>{torchAvailable && <button type="button" onClick={() => void toggleTorch()} aria-pressed={torchOn} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/20 px-5 text-sm font-semibold text-forest">{torchOn ? <FlashlightOff size={17} /> : <Flashlight size={17} />}{torchOn ? 'Turn flashlight off' : 'Turn flashlight on'}</button>}</>}
+        {!scanning ? <button type="button" onClick={() => void startScanner()} disabled={starting} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-paper disabled:opacity-50"><Camera size={17} />{starting ? 'Starting camera…' : 'Start camera'}</button> : <button type="button" onClick={stopScanner} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/20 px-5 text-sm font-semibold text-forest"><CameraOff size={17} />Stop camera</button>}
         <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-forest/20 px-5 text-sm font-semibold text-forest"><ImageUp size={17} />Upload QR image<input className="sr-only" type="file" accept="image/*" onChange={(event) => void handleImageUpload(event)} /></label>
       </div>
       {error && <p className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert"><AlertCircle className="mt-0.5 shrink-0" size={17}/>{error}</p>}

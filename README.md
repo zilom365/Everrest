@@ -33,7 +33,6 @@ EverRest is a cemetery management and digital memorial application built with Re
 - Administrator deceased-record management connected to existing burial plots, including publication and per-field privacy controls.
 - Public memorial pages with approved photo galleries, a Memory Journey timeline, share links, and optional grave navigation.
 - Secure QR memorial generation for published records, an administrator QR registry, print/download options, public QR resolution, and a browser scanning page.
-- Administrator-managed memorial videos and voice notes in private storage, with Premium-only signed playback and Free visitor lock cards.
 - Administrator-managed family access with private photo, biography, event, and message suggestions that require approval before publication.
 
 The Phase 7 QR system uses random 256-bit tokens; only SHA-256 hashes are stored. The public QR resolver returns only a published memorial slug, then routes visitors to the existing public memorial page. Payments are not connected; video and voice files remain under the existing Premium access rules.
@@ -52,7 +51,7 @@ For Phase 6, after Phase 5, run `supabase/migrations/20261201000300_phase6_memor
 
 An administrator must be provisioned in `public.platform_admins` by a trusted project owner. Creating a normal account does not give it administrative access.
 
-See [Supabase notes](supabase/README.md), [Phase 8 handoff](docs/PHASE8_HANDOFF.md), [development journal](docs/DEVELOPMENT_JOURNAL.md), and [deployment preparation](docs/DEPLOYMENT.md).
+See [Supabase notes](supabase/README.md), [development journal](docs/DEVELOPMENT_JOURNAL.md), and [deployment preparation](docs/DEPLOYMENT.md).
 
 ## Phase 7: secure QR memorials
 
@@ -61,22 +60,3 @@ The administrator QR registry is at `/admin/qr-codes`; the public camera scanner
 Set `SITE_URL` as a Supabase Edge Function secret after the production domain is known, and set `VITE_SITE_URL` to the same origin in Vercel. Until then, local testing uses the current app origin and those QR links should not be printed for real-world use. The in-page camera scanner uses the browser BarcodeDetector where available and loads ZXing from an ESM CDN as a fallback for browsers without native QR detection. Visitors can also scan a printed code with their normal phone camera. Camera access requires HTTPS outside localhost.
 
 The `/scan` camera scanner uses native browser QR detection when available. For browsers without `BarcodeDetector`, the page loads ZXing from an ESM CDN as a fallback; the visitor's normal phone camera can also scan the QR's HTTPS URL directly. Review the Phase 7 setup checklist in `supabase/README.md` before using physical QR plaques.
-
-## Phase 8: premium video and voice memories
-
-Open a deceased record's **Manage memorial** page under **Admin → Deceased records**. The **Premium videos & voice notes** section lets an authorized cemetery administrator upload, preview, replace, publish/unpublish, edit, and delete MP4/WebM videos and MP3/M4A/OGG/WAV/WebM audio. Uploads are stored in the existing private `memorial-premium` bucket. Approved media appears as a title/description-only card on the public memorial; storage paths are not exposed by `public_memorial_media`.
-
-Apply `supabase/migrations/20261201000700_phase8_memorial_media_management.sql` once and run `supabase/tests/verify_phase8.sql`. Deploy the hardened `premium-media-access` Edge Function with `npx supabase functions deploy premium-media-access`. Free visitors can see locked cards but cannot obtain a storage URL. The function requires an authenticated user with an active, unexpired Premium subscription and returns a five-minute signed URL only after validating the media, memorial publication, plot hierarchy, and private object path. The existing request/manual activation flow is not a payment gateway.
-
-
-## Phase 9: Integration and production preparation
-
-Phase 9 adds optional flashlight support to the QR scanner, stricter Premium media request validation, repeatable service-role read grants for the QR and Premium Edge Functions, and an additional SQL verifier. It also adds `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_DOCUMENTATION.md`, and `docs/FINAL_TEST_REPORT.md`.
-
-Run the source-level integration checks with:
-
-```bash
-npm run check:all
-```
-
-The checks do not replace the live Supabase, production build, real-device QR, or Free/Premium playback tests documented in `docs/FINAL_TEST_REPORT.md`.
