@@ -213,3 +213,9 @@ The Phase 3 schema already includes `memorial_media`, the private `memorial-prem
 - Run `npm run check:media` and `npm run build`.
 
 The existing subscription flow uses manual/test activation; it is not a payment gateway. No real payment is processed by Phase 8.
+
+## Phase 9 server-side privileges and verification
+
+Run `migrations/20261202000100_phase9_edge_function_privileges.sql` after the Phase 8 migration. It records the explicit read privileges required by `qr-codes` and `premium-media-access` Edge Functions. It does not grant those privileges to `anon` or `authenticated`. Run `tests/verify_phase9.sql` to verify QR table privacy, service-role column access, Premium bucket privacy and the public-safe Premium media view.
+
+After applying the migration, redeploy the updated Premium playback function with `npx supabase functions deploy premium-media-access`. Keep `verify_jwt = true` for this function. The QR function remains the deliberate `verify_jwt = false` exception because public phone-camera QR links are anonymous; it validates administrator JWTs and platform-admin membership for management actions internally.

@@ -10,7 +10,9 @@
     "check:maps": "node scripts/check-map-routing.mjs",
     "check:supabase": "node scripts/check-supabase.mjs",
     "check:qr": "node scripts/check-phase7.mjs",
-    "check:media": "node scripts/check-phase8.mjs"
+    "check:media": "node scripts/check-phase8.mjs",
+    "check:phase9": "node scripts/check-phase9.mjs",
+    "check:all": "npm run check:maps && npm run check:qr && npm run check:media && npm run check:phase9"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

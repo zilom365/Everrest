@@ -67,3 +67,16 @@ The `/scan` camera scanner uses native browser QR detection when available. For 
 Open a deceased record's **Manage memorial** page under **Admin → Deceased records**. The **Premium videos & voice notes** section lets an authorized cemetery administrator upload, preview, replace, publish/unpublish, edit, and delete MP4/WebM videos and MP3/M4A/OGG/WAV/WebM audio. Uploads are stored in the existing private `memorial-premium` bucket. Approved media appears as a title/description-only card on the public memorial; storage paths are not exposed by `public_memorial_media`.
 
 Apply `supabase/migrations/20261201000700_phase8_memorial_media_management.sql` once and run `supabase/tests/verify_phase8.sql`. Deploy the hardened `premium-media-access` Edge Function with `npx supabase functions deploy premium-media-access`. Free visitors can see locked cards but cannot obtain a storage URL. The function requires an authenticated user with an active, unexpired Premium subscription and returns a five-minute signed URL only after validating the media, memorial publication, plot hierarchy, and private object path. The existing request/manual activation flow is not a payment gateway.
+
+
+## Phase 9: Integration and production preparation
+
+Phase 9 adds optional flashlight support to the QR scanner, stricter Premium media request validation, repeatable service-role read grants for the QR and Premium Edge Functions, and an additional SQL verifier. It also adds `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_DOCUMENTATION.md`, and `docs/FINAL_TEST_REPORT.md`.
+
+Run the source-level integration checks with:
+
+```bash
+npm run check:all
+```
+
+The checks do not replace the live Supabase, production build, real-device QR, or Free/Premium playback tests documented in `docs/FINAL_TEST_REPORT.md`.

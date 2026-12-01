@@ -51,3 +51,15 @@ Review `http://localhost:4173` (or the URL printed by Vite) before any future pu
 3. Sign in as a cemetery administrator and open **Admin → Deceased records → Manage memorial**. Upload a fictional MP4/WebM video and an MP3/M4A/OGG/WAV/WebM voice note. Preview, edit, replace, unpublish, publish, and delete operations use the private bucket.
 4. Sign out and open the published memorial. Free visitors should see approved media titles and locked cards, but no player URL. Sign in with an account with an active Premium subscription, click Play, and verify that the Edge Function returns a temporary signed URL. Repeat with an expired/Free account and confirm that the function rejects access.
 5. The database migration does not configure or charge payments. Existing manual/test subscription activation remains a demonstration workflow; use a real payment provider only after separate integration and review.
+
+## Phase 9: final integration preparation
+
+1. Review `docs/FINAL_TEST_REPORT.md` and complete its manual checks before describing the release as production-tested.
+2. Back up the hosted Supabase project. Run `supabase/migrations/20261202000100_phase9_edge_function_privileges.sql` once in the SQL Editor, then run `supabase/tests/verify_phase9.sql`. This makes the service-role read permissions used by QR and Premium Edge Functions repeatable.
+3. Redeploy the updated Premium media function: `npx supabase functions deploy premium-media-access`. Keep gateway JWT verification enabled for this function.
+4. On the Windows development PC, run `npm install`, `npm run check:all`, and `npm run build`. Do not deploy if the build fails.
+5. Test the QR scanner and revoked-token behavior with a real phone camera over HTTPS. Test Free and active Premium accounts separately and confirm the Free account never receives a signed media URL.
+6. Only after local checks pass should the owner authorize GitHub push and Vercel deployment. Then verify direct refreshes for `/scan`, `/q/<token>`, memorial URLs and admin routes.
+7. Update or import `docs/DEVELOPMENT_JOURNAL.md` into the owner's Notion workspace. Do not state a Notion page exists until it has actually been created.
+
+`npm run check:all` runs local static checks for saved map routing, QR workflow, Premium media source wiring and Phase 9 integration invariants. `npm run check:supabase` additionally requires the owner's local `.env.local`.

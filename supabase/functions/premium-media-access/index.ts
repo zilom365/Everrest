@@ -53,7 +53,9 @@ Deno.serve(async (request) => {
   } catch {
     return respond(400, { error: 'Request body must be valid JSON.' })
   }
-  if (typeof body.mediaId !== 'string') return respond(400, { error: 'A memorial media ID is required.' })
+  if (typeof body.mediaId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.mediaId)) {
+    return respond(400, { error: 'A valid memorial media ID is required.' })
+  }
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },

@@ -141,3 +141,37 @@
 - Apply `20261201000700_phase8_memorial_media_management.sql`, run `tests/verify_phase8.sql`, and deploy `premium-media-access` with `npx supabase functions deploy premium-media-access`.
 - Verify upload/replace/delete using fictional test files as an authorized cemetery administrator; test locked media with a signed-out visitor and Free account; test playback with an active Premium test account; and test denial after expiry.
 - No Git push, Vercel deployment, payment-provider integration, or Notion update was performed.
+
+## Phase 9 — Full integration, security review and production preparation
+
+**Status:** Source-level integration checks completed; hosted environment and device checks remain pending.
+
+### Work completed
+
+- Reviewed the integrated Phase 1–8 routes, services, SQL migrations, RLS-related source, QR Edge Function, Premium media Edge Function, and Vercel SPA configuration.
+- Added optional camera flashlight control to the QR scanner for browser/device combinations that expose the torch capability.
+- Added UUID validation for Premium media IDs before querying Supabase.
+- Captured the Phase 7 service-role view and hierarchy permissions in an additive Phase 9 migration so the manual QR permissions fix is reproducible in future environments.
+- Added a Phase 9 SQL verification script for QR registry privacy, Edge Function column access, Premium Storage privacy and public-safe media view fields.
+- Added static Phase 9 integration checks and a `check:all` command.
+- Added system architecture, database documentation and a final test report.
+
+### Verification performed
+
+- `npm run check:maps` — passed.
+- `npm run check:qr` — passed.
+- `npm run check:media` — passed.
+- `npm run check:phase9` — passed (19 checks).
+- `npm run check:all` — passed.
+- Babel parser check — 63 JavaScript, JSX and Edge Function TypeScript files parsed successfully.
+
+### Outstanding work
+
+- Apply the Phase 9 privilege migration and run its SQL verifier in the owner's Supabase project.
+- Redeploy the updated `premium-media-access` Edge Function.
+- Run the Supabase connection check with the owner's local `.env.local`.
+- Run the production Vite build on the Windows development machine after `npm install`.
+- Test camera scanning, token revocation, Free/Premium media access and actual uploads with fictional records on real devices.
+- Complete GitHub push, Notion journal import/page update and Vercel deployment only after the owner approves and supplies any required account access.
+
+See `docs/FINAL_TEST_REPORT.md` for the exact results and remaining test procedure.
