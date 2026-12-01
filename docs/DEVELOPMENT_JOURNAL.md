@@ -106,3 +106,38 @@
 - The Phase 7 SQL migration and SQL verifier have not been applied to the hosted Supabase project from this environment. The `qr-codes` Edge Function has not been deployed, and no real camera/phone scan has been run. These require the project owner's Supabase/Vercel environment.
 - Before live QR generation, apply the Phase 7 migration, run the SQL verifier, deploy the Edge Function, configure the final `SITE_URL` secret and matching `VITE_SITE_URL`, then redeploy the frontend. Test one published fictional memorial on an actual phone and revoke/replace it to verify the old printed code stops resolving.
 - No Git push, Vercel deployment, or Notion update was performed.
+
+
+## 2026-12-01 — Phase 8: premium multimedia management
+
+### Work completed
+
+- Inspected and reused the existing Phase 3 `memorial_media` table, private `memorial-premium` bucket, admin-only Storage policies, public-safe `public_memorial_media` view, subscription tables, and `premium-media-access` Edge Function. No duplicate media table, bucket, or subscription system was introduced.
+- Added an administrator media workflow to each deceased record's existing **Manage memorial** page. Authorized administrators can upload MP4/WebM videos and MP3/M4A/OGG/WAV/WebM voice notes, preview private media, edit titles/descriptions, replace files, publish/unpublish, and delete media.
+- Added upload validation for media kind, MIME type, extension, non-empty files, and the existing 100 MiB bucket limit. Media metadata records MIME type and file size. If metadata insert fails after upload, the service attempts to remove the orphaned object. Replacing a file uploads the new object first and updates the row before attempting old-object cleanup.
+- Enhanced public memorial cards so Free visitors see the approved video/audio labels in a locked card and a sign-in or Premium-plan link; only a signed-in account with current Premium access sees the Play control. Playback still requests a temporary signed URL from the server function.
+- Hardened `premium-media-access` to reject archived records/plots, inactive rows/sections, unpublished cemeteries, invalid media kinds, and storage paths that are not scoped under the associated deceased-record UUID. It still checks the signed-in user, Premium plan, active status, start time, and expiry before generating a 5-minute signed URL.
+- Added an additive migration for `content_type` and `file_size_bytes`, a Phase 8 SQL verifier, and a static source regression check (`npm run check:media`).
+
+### Files created/updated
+
+- Created `src/services/adminMediaService.js` for private upload, list/preview, metadata updates, file replacement, and deletion.
+- Created `supabase/migrations/20261201000700_phase8_memorial_media_management.sql`, `supabase/tests/verify_phase8.sql`, and `scripts/check-phase8.mjs`.
+- Updated `src/pages/admin/AdminMemorialManagePage.jsx` with Premium video/voice-note management and `src/pages/public/MemorialPage.jsx` with Free/Premium locked-card and playback behavior.
+- Hardened `supabase/functions/premium-media-access/index.ts`.
+- Updated `package.json`, README, Supabase setup instructions, deployment guide, and this journal.
+
+### Security and access behavior
+
+- Premium objects remain in the existing private `memorial-premium` bucket. The admin UI uploads to `<deceased-record-uuid>/<random-file-name>`, matching the existing administrator-only Storage path policy.
+- Public media labels come from `public_memorial_media`, which intentionally omits storage paths and upload metadata.
+- The Edge Function requires a valid bearer token and a currently active, unexpired Premium plan. It checks media approval and public memorial/cemetery availability before issuing a five-minute signed URL.
+- QR visitors use the same memorial page and therefore retain the same media restrictions.
+- No payment gateway was added; current subscription activation remains the existing manual/test process.
+
+### Verification and remaining manual setup
+
+- Added `npm run check:media` for static source checks. A full Vite build and browser playback test still need to be run in the local environment after dependencies are available.
+- Apply `20261201000700_phase8_memorial_media_management.sql`, run `tests/verify_phase8.sql`, and deploy `premium-media-access` with `npx supabase functions deploy premium-media-access`.
+- Verify upload/replace/delete using fictional test files as an authorized cemetery administrator; test locked media with a signed-out visitor and Free account; test playback with an active Premium test account; and test denial after expiry.
+- No Git push, Vercel deployment, payment-provider integration, or Notion update was performed.

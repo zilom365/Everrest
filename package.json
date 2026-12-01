@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check:maps": "node scripts/check-map-routing.mjs",
     "check:supabase": "node scripts/check-supabase.mjs",
-    "check:qr": "node scripts/check-phase7.mjs"
+    "check:qr": "node scripts/check-phase7.mjs",
+    "check:media": "node scripts/check-phase8.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

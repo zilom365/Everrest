@@ -13,6 +13,7 @@ This guide prepares the project for GitHub, Vercel, and the existing hosted Supa
 - Apply and run the Phase 5 map migration/verifier before shipping map pages. Configure real geographic cemetery and entrance coordinates, upload site plans, and position/route data from `/admin/maps`; no map data is inferred from sample records.
 - Apply and run the Phase 6 memorial migration/verifier before publishing the deceased-record and family-contribution screens.
 - Apply and run the Phase 7 secure QR migration/verifier before enabling QR management. Deploy the `qr-codes` Edge Function with gateway JWT verification disabled because public token resolution is anonymous; management actions validate JWT and platform-admin membership inside the function. The migration reuses the existing QR table and does not create a duplicate table.
+- For Phase 8, apply `20261201000700_phase8_memorial_media_management.sql`, run `tests/verify_phase8.sql`, and deploy `premium-media-access` with gateway JWT verification enabled. Keep the `memorial-premium` bucket private; its existing policies allow media object management only to authorized cemetery administrators. Premium playback must go through the function and its five-minute signed URLs.
 
 ## Vercel setup (when authorized)
 
@@ -29,6 +30,7 @@ This guide prepares the project for GitHub, Vercel, and the existing hosted Supa
 - The Phase 4 schema is additive and does not create duplicate cemetery tables.
 - Phase 5 adds `cemetery_map_layouts` and `cemetery_map_features`, private site-plan storage, published-only map views, and saved walkway connections. The route planner will not invent a path or distance when those connections are missing.
 - Phase 6 adds privacy visibility controls, profile-photo and event-photo metadata, archive state, administrator-managed family permissions, and moderated contributions. Family contributions stay private until approved; memorial photo storage remains private and public pages request short-lived signed URLs.
+- Phase 8 reuses the Phase 3 `memorial_media` table and private `memorial-premium` bucket, adding MIME type and file-size metadata for video and voice-note uploads. The public media view still exposes only approved labels; the Premium Edge Function validates the user subscription and memorial publication before issuing a short-lived signed URL.
 - Edge Functions belong under `supabase/functions`. Keep gateway JWT verification enabled by default; `qr-codes` is a deliberate exception for its anonymous resolver and performs its own JWT/platform-admin checks on management actions. Keep server-only credentials inside Supabase's function runtime.
 - The hosted project has been updated through the Dashboard SQL Editor; reconcile migration history before switching to automated CLI migration pushes. Phase 7 uses the existing `qr_codes` table, revokes direct browser access to that table, and adds service-role-only atomic rotate/revoke functions. Deploy the function with `npx supabase functions deploy qr-codes --no-verify-jwt`. Then set the canonical URL with `npx supabase secrets set SITE_URL=https://your-production-domain`. Run `supabase/tests/verify_phase7.sql` in the SQL Editor.
 
@@ -41,3 +43,11 @@ npm run preview
 ```
 
 Review `http://localhost:4173` (or the URL printed by Vite) before any future publication.
+
+## Phase 8: premium media deployment
+
+1. Apply `supabase/migrations/20261201000700_phase8_memorial_media_management.sql` after Phase 7 and run `supabase/tests/verify_phase8.sql`. The migration is additive and reuses the existing `memorial_media` table and `memorial-premium` bucket.
+2. Deploy the server function: `npx supabase functions deploy premium-media-access`. Keep gateway JWT verification enabled (`verify_jwt = true` in `supabase/config.toml`). The function verifies the bearer token, active Premium plan, subscription start/expiry, approved media, published memorial and cemetery hierarchy before returning a five-minute signed URL.
+3. Sign in as a cemetery administrator and open **Admin → Deceased records → Manage memorial**. Upload a fictional MP4/WebM video and an MP3/M4A/OGG/WAV/WebM voice note. Preview, edit, replace, unpublish, publish, and delete operations use the private bucket.
+4. Sign out and open the published memorial. Free visitors should see approved media titles and locked cards, but no player URL. Sign in with an account with an active Premium subscription, click Play, and verify that the Edge Function returns a temporary signed URL. Repeat with an expired/Free account and confirm that the function rejects access.
+5. The database migration does not configure or charge payments. Existing manual/test subscription activation remains a demonstration workflow; use a real payment provider only after separate integration and review.

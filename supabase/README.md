@@ -189,3 +189,27 @@ Family contribution access is granted per memorial by an administrator to an exi
 - Revoke the first code and verify its old printed copy resolves to the unavailable-memorial screen. Generate a replacement and verify the new code works.
 - Try an invalid token and a URL from another domain; both must be rejected. Verify unpublished memorials cannot receive a public QR code.
 - Run `tests/verify_phase7.sql`, then `npm run build`.
+
+
+## Phase 8: Premium video and voice-note management
+
+The Phase 3 schema already includes `memorial_media`, the private `memorial-premium` Storage bucket, administrator-only media object policies, the public-safe `public_memorial_media` view, and the `premium-media-access` Edge Function. Phase 8 reuses these; it does not create a second media table or bucket.
+
+1. Apply `migrations/20261201000700_phase8_memorial_media_management.sql` once in the Supabase SQL Editor. It adds `content_type` and `file_size_bytes` metadata plus an index and validation constraints.
+2. Run `tests/verify_phase8.sql`. It verifies RLS, the private bucket, safe public view columns, and administrator upload policy.
+3. Deploy the function with `npx supabase functions deploy premium-media-access`. Keep JWT verification enabled as declared in `config.toml`. The function verifies the signed-in user, a currently active/unexpired Premium plan, media approval, published memorial/cemetery hierarchy, and media object path before returning a five-minute signed URL.
+4. Sign in as an authorized cemetery administrator. Open a deceased record's **Manage memorial** screen and use **Premium videos & voice notes**. Upload a fictional MP4/WebM video and an MP3/M4A/OGG/WAV/WebM voice note. The browser validates supported MIME types/extensions and enforces a 100 MiB limit; the bucket also enforces its 100 MiB limit and allowed MIME list.
+5. Uploaded items are published by default for Premium users, or can be uploaded as drafts by clearing the publish checkbox. Administrators can edit titles/descriptions, preview the private media, replace a file, publish/unpublish, or delete it. The file path stays private.
+6. On a published memorial, anonymous/Free visitors see approved media labels and a locked card. They do not receive a signed URL. A signed-in active Premium subscriber can select **Play memory**; `premium-media-access` returns a five-minute signed URL after checking current subscription validity. The QR route uses the same memorial page and does not bypass these rules.
+
+### Phase 8 manual verification
+
+- Run `tests/verify_phase8.sql` after applying the migration.
+- Upload a small fictional video and audio file from the administrator memorial-management page. Confirm each object is in the private `memorial-premium` bucket and its metadata is saved with correct media kind, MIME type and file size.
+- Preview each object as an authorized administrator. Replace one file, unpublish it, publish it again, and delete a separate test item.
+- As a signed-out visitor and a signed-in Free account, open the memorial and confirm the locked cards are visible but no playback URL is returned.
+- As an active Premium test account, select Play for each media type and confirm playback starts through a signed URL. Test a Free or expired account directly against the function and confirm it is denied.
+- Confirm unpublished media, archived/unpublished memorials, inactive sections/rows, archived plots, and unpublished cemeteries do not receive playback URLs.
+- Run `npm run check:media` and `npm run build`.
+
+The existing subscription flow uses manual/test activation; it is not a payment gateway. No real payment is processed by Phase 8.
