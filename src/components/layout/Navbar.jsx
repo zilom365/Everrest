@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 const navItems = [
   { label: 'Find a loved one', to: '/find' },
-  { label: 'Cemetery map', to: '/#cemetery-map' },
+  { label: 'Cemetery map', to: '/cemeteries/map' },
+  { label: 'Scan QR', to: '/scan' },
   { label: 'Our approach', to: '/#how-it-works' },
+  { label: 'Membership', to: '/subscriptions' },
 ]
 
 function Brand() {
@@ -24,6 +27,12 @@ function Brand() {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user, isPlatformAdmin, signOut } = useAuth()
+
+  async function handleSignOut() {
+    await signOut()
+    setMenuOpen(false)
+  }
 
   return (
     <header className="relative z-20 border-b border-forest/8 bg-ivory/95 backdrop-blur">
@@ -36,9 +45,16 @@ export default function Navbar() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/find" className="hidden rounded-full bg-forest px-5 py-3 text-sm font-semibold text-paper transition hover:bg-forest-soft md:inline-flex">
-          Find a memorial
-        </Link>
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? <>
+            {isPlatformAdmin && <Link to="/admin" className="text-sm font-semibold text-forest hover:text-forest-soft">Admin</Link>}
+            <Link to="/profile" className="text-sm font-semibold text-forest hover:text-forest-soft">My account</Link>
+            <button type="button" onClick={() => void handleSignOut()} className="rounded-full bg-forest px-5 py-3 text-sm font-semibold text-paper transition hover:bg-forest-soft">Sign out</button>
+          </> : <>
+            <Link to="/login" className="px-3 py-3 text-sm font-semibold text-forest hover:text-forest-soft">Sign in</Link>
+            <Link to="/register" className="rounded-full bg-forest px-5 py-3 text-sm font-semibold text-paper transition hover:bg-forest-soft">Create account</Link>
+          </>}
+        </div>
         <button
           type="button"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -57,9 +73,15 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-            <Link to="/find" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full bg-forest px-5 py-3 text-center text-sm font-semibold text-paper">
-              Find a memorial
-            </Link>
+            {user ? <>
+              <Link to="/profile" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium text-forest hover:bg-sage-light">My account</Link>
+              <Link to="/my-subscription" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium text-forest hover:bg-sage-light">My subscription</Link>
+              {isPlatformAdmin && <Link to="/admin" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium text-forest hover:bg-sage-light">Administrator</Link>}
+              <button type="button" onClick={() => void handleSignOut()} className="mt-2 rounded-full bg-forest px-5 py-3 text-center text-sm font-semibold text-paper">Sign out</button>
+            </> : <>
+              <Link to="/login" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium text-forest hover:bg-sage-light">Sign in</Link>
+              <Link to="/register" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full bg-forest px-5 py-3 text-center text-sm font-semibold text-paper">Create account</Link>
+            </>}
           </div>
         </nav>
       )}

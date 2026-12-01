@@ -29,6 +29,40 @@
   box-sizing: border-box;
 }
 
+.cemetery-map-label {
+  border: 0;
+  border-radius: 0.35rem;
+  background: rgba(255, 254, 250, 0.88);
+  box-shadow: none;
+  color: #173b32;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 0.16rem 0.28rem;
+  white-space: nowrap;
+}
+
+.cemetery-map-label::before {
+  display: none;
+}
+
+.cemetery-plot-tile-label {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #102c25;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cemetery-plot-tile-label::before {
+  display: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

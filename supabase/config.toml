@@ -1,0 +1,9 @@
+[functions.admin-subscriptions]
+verify_jwt = true
+
+[functions.premium-media-access]
+verify_jwt = true
+
+[functions.qr-codes]
+# Public token resolution is handled inside the function; admin actions validate the bearer JWT.
+verify_jwt = false

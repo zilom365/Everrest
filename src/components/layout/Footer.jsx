@@ -15,6 +15,8 @@ export default function Footer() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage">Explore</p>
           <div className="mt-5 flex flex-col gap-3 text-sm text-paper/75">
             <Link className="w-fit hover:text-paper" to="/find">Find a loved one</Link>
+            <Link className="w-fit hover:text-paper" to="/subscriptions">Membership plans</Link>
+            <Link className="w-fit hover:text-paper" to="/login">Family sign in</Link>
             <a className="w-fit hover:text-paper" href="/#cemetery-map">Cemetery map</a>
             <a className="w-fit hover:text-paper" href="/#how-it-works">How it works</a>
           </div>
