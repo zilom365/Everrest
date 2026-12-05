@@ -1,10 +1,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+// Stays in sync with the headers the Supabase client sends (avoids silent CORS preflight failures).
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
+// One hour keeps long videos and seeking working; the link is still short-lived and per-request.
+const SIGNED_URL_SECONDS = 3600
 
 function respond(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
@@ -120,12 +119,12 @@ Deno.serve(async (request) => {
 
   const { data: signed, error: signedError } = await adminClient.storage
     .from('memorial-premium')
-    .createSignedUrl(media.storage_path, 300)
+    .createSignedUrl(media.storage_path, SIGNED_URL_SECONDS)
   if (signedError || !signed?.signedUrl) return respond(500, { error: 'Could not create a temporary media link.' })
 
   return respond(200, {
     signedUrl: signed.signedUrl,
     mediaKind: media.media_kind,
-    expiresIn: 300,
+    expiresIn: SIGNED_URL_SECONDS,
   })
 })

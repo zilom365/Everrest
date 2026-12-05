@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { requireSupabase, supabase } from '../services/supabaseClient.js'
 import {
   fetchOwnProfile,
@@ -19,6 +19,8 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  // Tracks which account is signed in so background token refreshes do not look like a new sign-in.
+  const currentUserIdRef = useRef(null)
 
   const loadUserData = useCallback(async (nextUser) => {
     if (!nextUser) {
@@ -60,6 +62,7 @@ export function AuthProvider({ children }) {
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) console.error('Could not restore the sign-in session:', error.message)
       if (!isMounted) return
+      currentUserIdRef.current = data?.session?.user?.id ?? null
       setSession(data?.session ?? null)
       setUser(data?.session?.user ?? null)
       void loadUserData(data?.session?.user ?? null).finally(() => {
@@ -67,20 +70,31 @@ export function AuthProvider({ children }) {
       })
     })
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession)
-      setUser(nextSession?.user ?? null)
-      if (!nextSession?.user) {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      const nextUser = nextSession?.user ?? null
+      if (!nextUser) {
+        currentUserIdRef.current = null
+        setSession(null)
+        setUser(null)
         setProfile(null)
         setIsPlatformAdmin(false)
         setIsLoading(false)
         return
       }
+
+      const sameAccount = currentUserIdRef.current === nextUser.id
+      currentUserIdRef.current = nextUser.id
+      // Supabase fires SIGNED_IN / TOKEN_REFRESHED again when a tab regains focus or a token renews.
+      // Keep the same user object for the same account so pages (and playing media) are not reloaded.
+      setSession(nextSession)
+      setUser((previous) => (previous && previous.id === nextUser.id && event !== 'USER_UPDATED' ? previous : nextUser))
+      if (sameAccount && event !== 'USER_UPDATED') return
+
       setIsLoading(true)
       // Supabase advises making follow-up client calls outside this callback.
       setTimeout(() => {
         if (isMounted) {
-          void loadUserData(nextSession.user).finally(() => {
+          void loadUserData(nextUser).finally(() => {
             if (isMounted) setIsLoading(false)
           })
         }

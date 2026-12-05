@@ -2,15 +2,16 @@ import { requireSupabase } from './supabaseClient.js'
 
 const BUCKET = 'memorial-premium'
 const MAX_FILE_BYTES = 100 * 1024 * 1024
+// Browsers report inconsistent MIME types (for example .m4a as audio/x-m4a, .wav as audio/x-wav,
+// .mp3 as audio/mp3, or an empty string on some Windows setups). The file extension is therefore
+// the source of truth, and each extension maps to the canonical type the private bucket allows.
 const MEDIA_RULES = {
   video: {
-    mimeTypes: ['video/mp4', 'video/webm'],
-    extensions: ['mp4', 'webm'],
+    types: { mp4: 'video/mp4', webm: 'video/webm' },
     label: 'MP4 or WebM video',
   },
   voice_note: {
-    mimeTypes: ['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/webm'],
-    extensions: ['mp3', 'm4a', 'ogg', 'wav', 'webm'],
+    types: { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', webm: 'audio/webm' },
     label: 'MP3, M4A, OGG, WAV or WebM audio',
   },
 }
@@ -27,14 +28,10 @@ function validateMediaFile(mediaKind, file) {
   if (file.size > MAX_FILE_BYTES) throw new Error('Files must be 100 MB or smaller.')
 
   const extension = file.name.split('.').pop()?.toLowerCase()
-  if (!rule.extensions.includes(extension)) {
-    throw new Error(`Choose a supported file: ${rule.label}.`)
-  }
-  if (!rule.mimeTypes.includes(file.type)) {
-    throw new Error(`This browser reports an unsupported file type. Choose ${rule.label}.`)
-  }
+  const contentType = rule.types[extension]
+  if (!contentType) throw new Error(`Choose a supported file: ${rule.label}.`)
 
-  return { extension, contentType: file.type }
+  return { extension, contentType }
 }
 
 async function makePreviewUrl(storagePath) {

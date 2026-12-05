@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AudioLines, CalendarDays, Check, ChevronLeft, ChevronRight, Film, Heart, Link as LinkIcon, LockKeyhole, MapPin, Share2, Sprout } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -94,6 +94,8 @@ export default function MemorialPage() {
   const [error, setError] = useState('')
   const [mediaError, setMediaError] = useState('')
   const premiumAccess = hasCurrentPremiumAccess(subscription)
+  const userId = user?.id ?? null
+  const retriedMediaRef = useRef(new Set())
 
   const loadMemorial = useCallback(async () => {
     setLoading(true); setError('')
@@ -101,18 +103,21 @@ export default function MemorialPage() {
       const records = await fetchPublishedMemorialRecords({ slug, limit: 1 })
       const record = records[0]
       if (!record) { setMemorial(null); setPhotos([]); setJourney([]); setMessages([]); setMedia([]); return }
+      // Only the memorial record itself is essential. Photos, media, subscription and map details
+      // are optional, so one failing request must not replace the whole page with an error.
+      const optional = (promise, fallback) => promise.catch((optionalError) => { console.error('Optional memorial section failed:', optionalError?.message || optionalError); return fallback })
       const [photoList, journeyList, messageList, mediaList, currentSubscription, cemeteryInfo] = await Promise.all([
-        record.show_photos ? fetchPublicMemorialPhotos(record.deceased_record_id) : Promise.resolve([]),
-        record.show_memory_journey ? fetchPublicMemoryJourney(record.deceased_record_id) : Promise.resolve([]),
-        fetchPublicMemorialMessages(record.deceased_record_id),
-        fetchPublicPremiumMedia(record.deceased_record_id),
-        user ? fetchMyLatestSubscription(user.id) : Promise.resolve(null),
-        record.cemetery_id ? fetchPublicCemeteryById(record.cemetery_id) : Promise.resolve(null),
+        record.show_photos ? optional(fetchPublicMemorialPhotos(record.deceased_record_id), []) : Promise.resolve([]),
+        record.show_memory_journey ? optional(fetchPublicMemoryJourney(record.deceased_record_id), []) : Promise.resolve([]),
+        optional(fetchPublicMemorialMessages(record.deceased_record_id), []),
+        optional(fetchPublicPremiumMedia(record.deceased_record_id), []),
+        userId ? optional(fetchMyLatestSubscription(userId), null) : Promise.resolve(null),
+        record.cemetery_id ? optional(fetchPublicCemeteryById(record.cemetery_id), null) : Promise.resolve(null),
       ])
       setMemorial(record); setPhotos(photoList); setJourney(journeyList); setMessages(messageList); setMedia(mediaList); setSubscription(currentSubscription); setCemetery(cemeteryInfo); setSignedMedia({})
     } catch (loadError) { setError(loadError.message || 'Could not load this memorial. Please try again.') }
     finally { setLoading(false) }
-  }, [slug, user])
+  }, [slug, userId])
 
   useEffect(() => { void loadMemorial() }, [loadMemorial])
 
@@ -121,6 +126,19 @@ export default function MemorialPage() {
     try { const result = await requestPremiumMediaUrl(item.id); setSignedMedia((current) => ({ ...current, [item.id]: result.signedUrl })) }
     catch (requestError) { setMediaError(requestError.message || 'Could not open this Premium memory.') }
     finally { setLoadingMediaId('') }
+  }
+
+  // Signed links are temporary. If playback fails (expired link, network blip), ask for a fresh
+  // link once automatically before showing an error, so the visitor never has to reload the page.
+  async function handleMediaPlaybackError(item) {
+    if (retriedMediaRef.current.has(item.id)) {
+      setMediaError('This memory could not be played. Check your connection and press Play again.')
+      setSignedMedia((current) => { const next = { ...current }; delete next[item.id]; return next })
+      retriedMediaRef.current.delete(item.id)
+      return
+    }
+    retriedMediaRef.current.add(item.id)
+    await loadPremiumMedia(item)
   }
 
   async function shareMemorial() {
@@ -179,7 +197,7 @@ export default function MemorialPage() {
 
       {memorial.show_location && memorial.cemetery_name && <section className="border-t border-stone-light py-10"><div className="rounded-3xl bg-sage-light/65 p-6 sm:p-8"><p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-soft">Grave location</p><h2 className="mt-2 font-display text-3xl text-forest">Visit the resting place</h2><p className="mt-3 text-sm leading-6 text-stone">{[memorial.cemetery_name, memorial.section_name, memorial.row_label && `Row ${memorial.row_label}`, memorial.plot_number && `Plot ${memorial.plot_number}`].filter(Boolean).join(' · ')}</p><div className="mt-5 flex flex-wrap gap-3">{mapUrl && <Link to={mapUrl} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 text-sm font-semibold text-paper"><MapPin size={16} />View on cemetery map</Link>}{directionsUrl && <a href={directionsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-forest/25 px-5 text-sm font-semibold text-forest">Get directions</a>}</div></div></section>}
 
-      {media.length > 0 && <section className="border-t border-stone-light py-10"><div className="rounded-3xl border border-stone-light bg-paper p-6 sm:p-8"><p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-soft">More memories</p><h2 className="mt-2 font-display text-3xl text-forest">Video and voice memories</h2><p className="mt-2 text-sm leading-6 text-stone">Approved photographs remain free. Videos and voice notes are available to active Premium members.</p>{mediaError && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{mediaError}</p>}<div className="mt-5 grid gap-3 sm:grid-cols-2">{media.map((item) => <article key={item.id} className="rounded-2xl bg-ivory p-4"><div className="flex items-center gap-3 text-forest"><span className="grid size-10 place-items-center rounded-full bg-sage-light"><MediaIcon kind={item.media_kind} size={19} /></span><div><h3 className="font-semibold">{item.title || (item.media_kind === 'video' ? 'Memorial video' : 'Voice memory')}</h3><p className="text-xs text-stone">{premiumAccess ? 'Premium memory' : 'Premium access required'}</p></div></div>{item.description && <p className="mt-3 text-sm text-stone">{item.description}</p>}{signedMedia[item.id] ? item.media_kind === 'video' ? <video controls preload="metadata" src={signedMedia[item.id]} className="mt-3 w-full rounded-xl" /> : <audio controls preload="metadata" src={signedMedia[item.id]} className="mt-3 w-full" /> : premiumAccess ? <button type="button" disabled={loadingMediaId === item.id} onClick={() => void loadPremiumMedia(item)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-forest/20 px-4 text-sm font-semibold text-forest disabled:opacity-50">{loadingMediaId === item.id ? 'Preparing…' : <><PlayIcon />Play memory</>}</button> : <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-forest/10 bg-white/70 p-3"><span className="inline-flex items-center gap-2 text-xs font-semibold text-stone"><LockKeyhole size={15} />Locked for Free visitors</span><Link to={user ? '/subscriptions' : '/login'} className="text-xs font-semibold text-forest underline">{user ? 'View Premium plans' : 'Sign in to subscribe'}</Link></div>}</article>)}</div>{!premiumAccess && <Link to="/subscriptions" className="mt-4 inline-block text-sm font-semibold text-forest underline">Compare membership plans</Link>}</div></section>}
+      {media.length > 0 && <section className="border-t border-stone-light py-10"><div className="rounded-3xl border border-stone-light bg-paper p-6 sm:p-8"><p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-soft">More memories</p><h2 className="mt-2 font-display text-3xl text-forest">Video and voice memories</h2><p className="mt-2 text-sm leading-6 text-stone">Approved photographs remain free. Videos and voice notes are available to active Premium members.</p>{mediaError && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{mediaError}</p>}<div className="mt-5 grid gap-3 sm:grid-cols-2">{media.map((item) => <article key={item.id} className="rounded-2xl bg-ivory p-4"><div className="flex items-center gap-3 text-forest"><span className="grid size-10 place-items-center rounded-full bg-sage-light"><MediaIcon kind={item.media_kind} size={19} /></span><div><h3 className="font-semibold">{item.title || (item.media_kind === 'video' ? 'Memorial video' : 'Voice memory')}</h3><p className="text-xs text-stone">{premiumAccess ? 'Premium memory' : 'Premium access required'}</p></div></div>{item.description && <p className="mt-3 text-sm text-stone">{item.description}</p>}{signedMedia[item.id] ? item.media_kind === 'video' ? <video controls playsInline preload="metadata" src={signedMedia[item.id]} onLoadedMetadata={() => retriedMediaRef.current.delete(item.id)} onError={() => void handleMediaPlaybackError(item)} className="mt-3 w-full rounded-xl" /> : <audio controls preload="metadata" src={signedMedia[item.id]} onLoadedMetadata={() => retriedMediaRef.current.delete(item.id)} onError={() => void handleMediaPlaybackError(item)} className="mt-3 w-full" /> : premiumAccess ? <button type="button" disabled={loadingMediaId === item.id} onClick={() => void loadPremiumMedia(item)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-forest/20 px-4 text-sm font-semibold text-forest disabled:opacity-50">{loadingMediaId === item.id ? 'Preparing…' : <><PlayIcon />Play memory</>}</button> : <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-forest/10 bg-white/70 p-3"><span className="inline-flex items-center gap-2 text-xs font-semibold text-stone"><LockKeyhole size={15} />Locked for Free visitors</span><Link to={user ? '/subscriptions' : '/login'} className="text-xs font-semibold text-forest underline">{user ? 'View Premium plans' : 'Sign in to subscribe'}</Link></div>}</article>)}</div>{!premiumAccess && <Link to="/subscriptions" className="mt-4 inline-block text-sm font-semibold text-forest underline">Compare membership plans</Link>}</div></section>}
 
       {messages.length > 0 && <section className="border-t border-stone-light py-10"><p className="text-xs font-bold uppercase tracking-[0.18em] text-forest-soft">Words of remembrance</p><h2 className="mt-2 font-display text-3xl text-forest">Messages from loved ones</h2><div className="mt-5 grid gap-3 md:grid-cols-2">{messages.map((message) => <blockquote key={message.id} className="rounded-2xl bg-paper p-5 text-sm leading-7 text-stone"><Heart size={16} className="mb-2 text-sage" />{message.message_text}<footer className="mt-3 text-xs font-semibold text-forest">{message.author_display_name}</footer></blockquote>)}</div></section>}
 

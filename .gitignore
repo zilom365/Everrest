@@ -9,3 +9,6 @@ dist/
 supabase/functions/.env
 # Keep a nested clone of this repository out of the parent Git repository.
 /Everrest/
+
+# Supabase CLI link metadata (project ref, org) is machine-specific.
+supabase/.temp/
