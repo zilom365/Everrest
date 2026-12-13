@@ -12,3 +12,10 @@ supabase/functions/.env
 
 # Supabase CLI link metadata (project ref, org) is machine-specific.
 supabase/.temp/
+
+# Playwright Automation Testing
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
