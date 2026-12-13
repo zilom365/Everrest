@@ -106,7 +106,12 @@ export default function CemeteryMapPage() {
             <button type="button" onClick={useLocation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-forest/20 px-4 text-sm font-semibold text-forest hover:bg-sage-light"><LocateFixed size={17} />Use My Current Location</button>
           </div>
           {locationError && <p role="status" className="mb-3 rounded-xl bg-sage-light p-3 text-sm text-forest">{locationError}</p>}
-          {loading ? <div className="grid h-[520px] place-items-center text-sm text-stone" role="status">Loading published cemeteries…</div> : <LeafletMapCanvas kind="geographic" markers={markers} selectedId={selectedId} center={mapCenter} fitMarkers onMarkerSelect={(item) => item.kind !== 'current' && setSelectedId(item.id)} className="h-[420px] sm:h-[560px]" />}
+          {loading ? <div
+  className="everrest-map-loading h-[520px] text-sm text-stone"
+  role="status"
+>
+  Loading published cemeteries…
+</div> : <LeafletMapCanvas kind="geographic" markers={markers} selectedId={selectedId} center={mapCenter} fitMarkers onMarkerSelect={(item) => item.kind !== 'current' && setSelectedId(item.id)} className="h-[420px] sm:h-[560px]" />}
           <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-stone"><span>Map tiles © OpenStreetMap contributors</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer" className="underline underline-offset-2">Report a map issue</a></div>
         </div>
         <aside className="space-y-4">
