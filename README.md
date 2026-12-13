@@ -15,6 +15,53 @@ The platform integrates interactive cemetery maps, digital memorials, QR-based n
 | 🌐 Live Website | [Visit EverRest](https://everrest.vercel.app) |
 | 📘 Notion Development Journal | [View Project Documentation](https://app.notion.com/p/EverRest_Completed_Notion_Development_Journal-935eb879f6cd83aaa99a01f53e12566b?source=copy_link) |
 
+## 🧪 Automated Testing and Continuous Integration
+
+EverRest implements automated browser-based UI testing using
+Playwright and GitHub Actions to verify application functionality
+and detect regressions.
+
+### Test Execution Results
+
+| Metric | Result |
+|---|---|
+| Testing Framework | Playwright |
+| Browser | Chromium |
+| Total Test Cases | 20 |
+| Passed | 20 |
+| Failed | 0 |
+| Flaky | 0 |
+| Skipped | 0 |
+| Success Rate | 100% |
+| Execution Time | 27 seconds |
+| Execution Date | 13 December 2026 |
+
+### Automated Test Coverage
+
+- Homepage and branding verification
+- Navigation functionality
+- Memorial search and validation
+- Cemetery map navigation
+- Login and registration validation
+- Authentication error handling
+- Password recovery navigation
+- Guest access restrictions
+- Mobile navigation functionality
+
+### Continuous Integration
+
+GitHub Actions automatically executes automated tests
+and publishes interactive HTML reports through GitHub Pages.
+
+The test suite uses simulated Supabase API responses
+for repeatable testing without modifying production data.
+
+### Testing Resources
+
+- 📊 [Live Automation Testing Report](https://zilom365.github.io/Everrest/)
+- 📄 [Automation Testing Documentation](docs/AUTOMATION_TESTING.md)
+- 💻 [Playwright Test Scripts](tests/everrest.spec.js)
+- ⚙️ [GitHub Actions Workflow](https://github.com/zilom365/Everrest/actions)
 ---
 
 ## Table of Contents
