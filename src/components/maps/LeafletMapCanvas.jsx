@@ -147,6 +147,7 @@ export default function LeafletMapCanvas({
           [point[0] + halfHeight, point[1] + halfWidth],
         ], {
           color: selected ? '#102c25' : color,
+className: selected ? 'everrest-selected-marker' : '',
           weight: selected ? 3 : 2,
           fillColor: color,
           fillOpacity: selected ? 0.86 : 0.58,
@@ -160,6 +161,7 @@ export default function LeafletMapCanvas({
       const marker = L.circleMarker(point, {
         radius: selected ? 11 : (item.kind === 'current' ? 9 : item.kind === 'plot_schematic' ? 6 : 7),
         color: selected ? '#102c25' : '#ffffff',
+className: selected ? 'everrest-selected-marker' : '',
         weight: selected ? 3 : 2,
         fillColor: color,
         fillOpacity: 0.95,

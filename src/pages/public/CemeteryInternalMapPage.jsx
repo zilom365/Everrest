@@ -217,10 +217,15 @@ export default function CemeteryInternalMapPage() {
   }
 
   return (
-    <section className="page-shell min-h-[70vh] py-10 sm:py-14">
+    <section className="everrest-map-page page-shell min-h-[70vh] py-10 sm:py-14">
       <div className="mx-auto max-w-7xl">
         <Link to={mapCemeteryLink} className="inline-flex items-center gap-2 text-sm font-semibold text-forest underline"><ArrowLeft size={16} /> All cemetery locations</Link>
-        {loading ? <p className="py-16 text-center text-sm text-stone" role="status">Loading saved cemetery layout…</p> : error && !mapData ? <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p> : <>
+        {loading ? <p
+  className="everrest-map-loading py-16 text-center text-sm text-stone"
+  role="status"
+>
+  Loading saved cemetery layout…
+</p> : error && !mapData ? <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p> : <>
           <header className="mt-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-forest-soft">Explore the grounds</p><h1 className="mt-2 font-display text-4xl text-forest sm:text-5xl">{cemetery?.name}</h1><p className="mt-2 text-sm text-stone">Interactive layout and published plot positions</p></div><Link to={`/cemeteries/${cemetery?.slug}`} className="rounded-full border border-forest/20 px-4 py-2.5 text-sm font-semibold text-forest">Cemetery details</Link></header>
           {error && <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p>}
           <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(320px,0.8fr)]">

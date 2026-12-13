@@ -29,6 +29,10 @@
   box-sizing: border-box;
 }
 
+/* =========================================
+   ORIGINAL CEMETERY MAP STYLES
+========================================= */
+
 .cemetery-map-label {
   border: 0;
   border-radius: 0.35rem;
@@ -63,6 +67,10 @@
   display: none;
 }
 
+/* =========================================
+   ORIGINAL GLOBAL STYLES
+========================================= */
+
 html {
   scroll-behavior: smooth;
 }
@@ -95,5 +103,889 @@ a {
 @media (max-width: 640px) {
   .page-shell {
     width: min(100% - 2rem, 1200px);
+  }
+}
+
+/* =========================================
+   EVERREST AUTHENTICATION ANIMATIONS
+========================================= */
+
+/* Authentication card entrance */
+
+@keyframes authCardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Input field entrance */
+
+@keyframes authFieldEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Error message shake */
+
+@keyframes authErrorShake {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Success message entrance */
+
+@keyframes authSuccessEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Real-time loading spinner */
+
+@keyframes authSpinner {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   AUTHENTICATION CARD
+========================================= */
+
+.everrest-auth-card {
+  animation: authCardEntrance 0.5s
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================
+   INPUT FIELD ANIMATIONS
+========================================= */
+
+.everrest-auth-card form > label {
+  animation: authFieldEntrance 0.45s ease-out;
+}
+
+.everrest-auth-card input {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+/* Input hover */
+
+.everrest-auth-card input:hover {
+  border-color: var(--color-sage);
+}
+
+/* Input focus */
+
+.everrest-auth-card input:focus {
+  border-color: var(--color-forest);
+
+  box-shadow:
+    0 0 0 3px rgba(168, 184, 161, 0.35),
+    0 4px 12px rgba(23, 59, 50, 0.06);
+}
+
+/* =========================================
+   AUTHENTICATION BUTTON ANIMATIONS
+========================================= */
+
+.everrest-auth-card form button {
+  position: relative;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+/* Button hover */
+
+@media (hover: hover) {
+  .everrest-auth-card form button:not(:disabled):hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+      0 8px 22px rgba(23, 59, 50, 0.22);
+  }
+}
+
+/* Button click */
+
+.everrest-auth-card form button:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+
+  box-shadow:
+    0 3px 8px rgba(23, 59, 50, 0.12);
+}
+
+/* Disabled button */
+
+.everrest-auth-card form button:disabled {
+  cursor: wait;
+}
+
+/* =========================================
+   REAL-TIME LOADING ANIMATION
+========================================= */
+
+.everrest-auth-card form button[aria-busy="true"]::before {
+  content: "";
+
+  display: inline-block;
+
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  margin-right: 10px;
+
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+
+  border-radius: 50%;
+
+  animation: authSpinner 0.7s linear infinite;
+}
+
+/* =========================================
+   ERROR AND SUCCESS ANIMATIONS
+========================================= */
+
+/* Error messages */
+
+.everrest-auth-card [role="alert"] {
+  animation: authErrorShake 0.42s ease-out;
+}
+
+/* Success messages */
+
+.everrest-auth-card [role="status"] {
+  animation: authSuccessEntrance 0.4s ease-out;
+}
+
+/* =========================================
+   AUTHENTICATION LINK ANIMATIONS
+========================================= */
+
+.everrest-auth-card a {
+  position: relative;
+
+  transition: color 0.25s ease;
+}
+
+/* Animated underline */
+
+.everrest-auth-card a::after {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  bottom: -3px;
+
+  width: 100%;
+  height: 1.5px;
+
+  background-color: currentColor;
+
+  border-radius: 10px;
+
+  transform: scaleX(0);
+  transform-origin: left;
+
+  transition: transform 0.3s ease;
+}
+
+/* Underline on hover */
+
+.everrest-auth-card a:hover::after,
+.everrest-auth-card a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .everrest-auth-card,
+  .everrest-auth-card *,
+  .everrest-auth-card *::before,
+  .everrest-auth-card *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .everrest-auth-card form button:hover,
+  .everrest-auth-card form button:active {
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   EVERREST SEARCH PAGE ANIMATIONS
+========================================= */
+
+/* Search container entrance */
+
+@keyframes searchContainerEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Search result entrance */
+
+@keyframes searchResultEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Search message entrance */
+
+@keyframes searchMessageEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading spinner */
+
+@keyframes searchSpinner {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   SEARCH CONTAINER
+========================================= */
+
+.everrest-search-page > div > div:first-child {
+  animation: searchContainerEntrance 0.55s
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Search icon */
+
+.everrest-search-page .lucide-search {
+  transition: transform 0.3s ease;
+}
+
+.everrest-search-page .lucide-search:hover {
+  transform: scale(1.16) rotate(-8deg);
+}
+
+/* =========================================
+   SEARCH INPUT
+========================================= */
+
+.everrest-search-page input {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.everrest-search-page input:hover {
+  border-color: var(--color-sage);
+}
+
+.everrest-search-page input:focus {
+  border-color: var(--color-forest);
+
+  box-shadow:
+    0 0 0 3px rgba(168, 184, 161, 0.35),
+    0 4px 12px rgba(23, 59, 50, 0.06);
+}
+
+/* =========================================
+   REAL-TIME SEARCH LOADING
+========================================= */
+
+.everrest-search-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.everrest-search-loading::before {
+  content: "";
+
+  display: inline-block;
+
+  width: 20px;
+  height: 20px;
+
+  flex-shrink: 0;
+
+  border: 2px solid var(--color-sage-light);
+  border-top-color: var(--color-forest);
+
+  border-radius: 50%;
+
+  animation: searchSpinner 0.75s linear infinite;
+}
+
+/* =========================================
+   SEARCH RESULT CARDS
+========================================= */
+
+.everrest-search-page article {
+  animation: searchResultEntrance 0.45s
+    cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Sequential entrance */
+
+.everrest-search-page article:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.everrest-search-page article:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.everrest-search-page article:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.everrest-search-page article:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.everrest-search-page article:nth-child(n+5) {
+  animation-delay: 0.16s;
+}
+
+/* Card hover */
+
+@media (hover: hover) {
+  .everrest-search-page article:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+      0 12px 30px rgba(23, 59, 50, 0.12);
+  }
+}
+
+/* =========================================
+   PROFILE PHOTO ANIMATION
+========================================= */
+
+.everrest-search-page article img {
+  transition: transform 0.45s ease;
+}
+
+@media (hover: hover) {
+  .everrest-search-page article img:hover {
+    transform: scale(1.045);
+  }
+}
+
+/* =========================================
+   FILTER DROPDOWN ANIMATIONS
+========================================= */
+
+.everrest-search-page select {
+  cursor: pointer;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.everrest-search-page select:hover {
+  border-color: var(--color-sage);
+}
+
+.everrest-search-page select:focus {
+  border-color: var(--color-forest);
+
+  box-shadow:
+    0 0 0 3px rgba(168, 184, 161, 0.35);
+}
+
+/* =========================================
+   RESULT LINKS
+========================================= */
+
+.everrest-search-page article a {
+  display: inline-block;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease,
+    text-decoration-color 0.25s ease;
+}
+
+.everrest-search-page article a:hover {
+  color: var(--color-forest-soft);
+
+  transform: translateX(3px);
+
+  text-decoration-color: var(--color-forest);
+}
+
+.everrest-search-page article a:active {
+  transform: scale(0.96);
+}
+
+/* =========================================
+   PAGINATION BUTTONS
+========================================= */
+
+.everrest-search-page section button {
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (hover: hover) {
+  .everrest-search-page section button:not(:disabled):hover {
+    transform: translateY(-2px);
+
+    border-color: var(--color-sage);
+
+    background-color: var(--color-sage-light);
+
+    box-shadow:
+      0 5px 12px rgba(23, 59, 50, 0.1);
+  }
+}
+
+.everrest-search-page section button:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.everrest-search-page section button:disabled {
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SEARCH HEADINGS
+========================================= */
+
+.everrest-search-page section h2,
+.everrest-search-page section h3 {
+  animation: searchMessageEntrance 0.4s ease-out;
+}
+
+/* =========================================
+   EMPTY RESULTS AND ERROR MESSAGES
+========================================= */
+
+.everrest-search-page section > p:not([role="status"]) {
+  animation: searchMessageEntrance 0.4s ease-out;
+}
+
+.everrest-search-page [role="alert"] {
+  animation: searchMessageEntrance 0.35s ease-out;
+}
+
+/* =========================================
+   BACK TO EVERREST LINK
+========================================= */
+
+.everrest-search-page > div > a svg {
+  transition: transform 0.3s ease;
+}
+
+.everrest-search-page > div > a:hover svg {
+  transform: translateX(-5px);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .everrest-search-page article,
+  .everrest-search-page article img,
+  .everrest-search-page article a,
+  .everrest-search-page section button,
+  .everrest-search-page input,
+  .everrest-search-page select,
+  .everrest-search-page section h2,
+  .everrest-search-page section h3,
+  .everrest-search-page section > p,
+  .everrest-search-page [role="alert"],
+  .everrest-search-page > div > div:first-child,
+  .everrest-search-page .lucide-search,
+  .everrest-search-page > div > a svg,
+  .everrest-search-loading::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   EVERREST CEMETERY MAP ANIMATIONS
+========================================= */
+
+/* Map entrance */
+
+@keyframes cemeteryMapEntrance {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Information card entrance */
+
+@keyframes cemeteryCardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Selected marker pulse */
+
+@keyframes cemeteryMarkerPulse {
+  0% {
+    stroke-width: 3;
+    stroke-opacity: 1;
+  }
+
+  50% {
+    stroke-width: 7;
+    stroke-opacity: 0.55;
+  }
+
+  100% {
+    stroke-width: 3;
+    stroke-opacity: 1;
+  }
+}
+
+/* Loading spinner */
+
+@keyframes cemeteryMapSpinner {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Destination dialog entrance */
+
+@keyframes cemeteryDialogEntrance {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   MAP CONTAINER
+========================================= */
+
+.everrest-map-page .leaflet-container {
+  animation: cemeteryMapEntrance 0.5s ease-out;
+}
+
+/* =========================================
+   SELECTED MAP MARKERS
+========================================= */
+
+.everrest-map-page .everrest-selected-marker {
+  animation: cemeteryMarkerPulse 1.5s ease-in-out 3;
+}
+
+/* =========================================
+   CEMETERY INFORMATION CARDS
+========================================= */
+
+.everrest-map-page aside article {
+  animation: cemeteryCardEntrance 0.45s
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .everrest-map-page aside article:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+      0 12px 26px rgba(23, 59, 50, 0.1);
+  }
+}
+
+/* =========================================
+   MAP BUTTON ANIMATIONS
+========================================= */
+
+.everrest-map-page button {
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@media (hover: hover) {
+  .everrest-map-page button:not(:disabled):hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 5px 16px rgba(23, 59, 50, 0.12);
+  }
+}
+
+.everrest-map-page button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.everrest-map-page button:disabled {
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MAP ZOOM CONTROLS
+========================================= */
+
+.everrest-map-page .leaflet-control-zoom a {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.everrest-map-page .leaflet-control-zoom a:hover {
+  background-color: var(--color-sage-light);
+  color: var(--color-forest);
+}
+
+/* =========================================
+   CEMETERY LIST ANIMATION
+========================================= */
+
+.everrest-map-page aside li {
+  transition: background-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .everrest-map-page aside li:hover {
+    background-color: rgba(168, 184, 161, 0.12);
+  }
+}
+
+.everrest-map-page aside li button:hover {
+  box-shadow: none;
+}
+
+/* =========================================
+   MAP INPUT AND FILTER ANIMATIONS
+========================================= */
+
+.everrest-map-page input:not([type="checkbox"]):not([type="radio"]),
+.everrest-map-page select,
+.everrest-map-page textarea {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.everrest-map-page input:not([type="checkbox"]):not([type="radio"]):hover,
+.everrest-map-page select:hover,
+.everrest-map-page textarea:hover {
+  border-color: var(--color-sage);
+}
+
+.everrest-map-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.everrest-map-page select:focus,
+.everrest-map-page textarea:focus {
+  border-color: var(--color-forest);
+
+  box-shadow:
+    0 0 0 3px rgba(168, 184, 161, 0.35);
+}
+
+/* =========================================
+   INFORMATION CARD LINKS
+========================================= */
+
+.everrest-map-page aside article a {
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.everrest-map-page aside article a:hover {
+  text-decoration-color: var(--color-forest);
+}
+
+/* =========================================
+   REAL-TIME MAP LOADING
+========================================= */
+
+.everrest-map-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.everrest-map-loading::before {
+  content: "";
+
+  display: inline-block;
+
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+
+  border: 3px solid var(--color-sage-light);
+  border-top-color: var(--color-forest);
+
+  border-radius: 50%;
+
+  animation: cemeteryMapSpinner 0.8s linear infinite;
+}
+
+/* =========================================
+   DESTINATION DIALOG ANIMATION
+========================================= */
+
+.everrest-map-page [role="dialog"] {
+  animation: cemeteryDialogEntrance 0.3s ease-out;
+}
+
+/* =========================================
+   MAP ERROR MESSAGE
+========================================= */
+
+.everrest-map-page [role="alert"] {
+  animation: cemeteryCardEntrance 0.35s ease-out;
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .everrest-map-page .leaflet-container,
+  .everrest-map-page .everrest-selected-marker,
+  .everrest-map-page aside article,
+  .everrest-map-page aside li,
+  .everrest-map-page button,
+  .everrest-map-page input,
+  .everrest-map-page select,
+  .everrest-map-page textarea,
+  .everrest-map-page [role="dialog"],
+  .everrest-map-page [role="alert"],
+  .everrest-map-loading::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .everrest-map-page aside article:hover,
+  .everrest-map-page button:not(:disabled):hover,
+  .everrest-map-page button:not(:disabled):active {
+    transform: none !important;
   }
 }

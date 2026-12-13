@@ -42,7 +42,7 @@ export default function FindLovedOnePage() {
   const matchingCemeteries = cemeteries.filter((cemetery) => [cemetery.name, cemetery.city, cemetery.region, cemetery.country_code].some((value) => value?.toLocaleLowerCase().includes(query.toLocaleLowerCase())))
 
   return (
-    <section className="page-shell min-h-[65vh] py-14 sm:py-20">
+    <section className="everrest-search-page page-shell min-h-[65vh] py-14 sm:py-20">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto max-w-2xl rounded-[28px] bg-paper p-7 shadow-[0_20px_70px_-45px_rgba(16,44,37,0.35)] sm:p-10">
           <div className="mb-6 grid size-12 place-items-center rounded-full bg-sage-light text-forest"><Search size={20} /></div>
@@ -54,7 +54,14 @@ export default function FindLovedOnePage() {
 
         {query && <section className="mx-auto mt-8 max-w-5xl" aria-live="polite">
           <h2 className="font-display text-2xl text-forest">Search results for “{query}”</h2>
-          {loading && <p className="mt-5 rounded-2xl bg-paper p-5 text-sm text-stone" role="status">Searching published records…</p>}
+          {loading && (
+  <p
+    className="everrest-search-loading mt-5 rounded-2xl bg-paper p-5 text-sm text-stone"
+    role="status"
+  >
+    Searching published records…
+  </p>
+)}
           {error && <div className="mt-5 rounded-2xl bg-paper p-5"><p className="text-sm text-red-800" role="alert">{error}</p><p className="mt-2 text-xs leading-5 text-stone">The database may be temporarily unavailable. Check the Supabase connection and try again.</p></div>}
           {!loading && !error && <div className="mt-5 grid gap-3 md:grid-cols-2"><label className="text-xs font-semibold text-forest">Filter by cemetery<select value={cemeteryFilter} onChange={(event) => { setCemeteryFilter(event.target.value); setSectionFilter('all'); setPage(1) }} className="mt-1 min-h-11 w-full rounded-xl border border-stone-light bg-white px-3 text-sm font-normal"><option value="all">All cemeteries</option>{[...new Map(memorials.filter((item) => item.cemetery_id).map((item) => [item.cemetery_id, { id: item.cemetery_id, name: item.cemetery_name }])).values()].map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="text-xs font-semibold text-forest">Filter by section<select value={sectionFilter} onChange={(event) => { setSectionFilter(event.target.value); setPage(1) }} className="mt-1 min-h-11 w-full rounded-xl border border-stone-light bg-white px-3 text-sm font-normal"><option value="all">All sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></label></div>}
 
